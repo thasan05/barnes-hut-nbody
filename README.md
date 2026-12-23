@@ -1,6 +1,8 @@
 # Barnes-Hut N-Body Gravitational Simulator
 
-A TypeScript and HTML5 Canvas implementation of an N-body gravitational simulation. It utilizes a spatial quadtree data structure to reduce gravitational all-pairs complexity from $O(N^2)$ to $O(N \log N)$, combined with a symplectic Leapfrog integrator to maintain Hamiltonian energy conservation over extended time horizons.
+A TypeScript and HTML5 Canvas implementation of an N-body gravitational simulation. It utilizes a spatial quadtree data structure to reduce gravitational all-pairs complexity from $O(N^2)$ to $O(N \log N)$, combined with a Leapfrog integrator that keeps the energy error small when the timestep resolves the closest encounters.
+
+**Live demo:** https://thasan05.github.io/barnes-hut-nbody/
 
 ## Overview
 
@@ -24,7 +26,7 @@ $$\frac{s}{d} < \theta$$
 
 ## Benchmarks
 
-Measurements comparing direct all-pairs summation against the Barnes-Hut quadtree engine:
+One force evaluation, direct all-pairs summation against the Barnes-Hut quadtree, with $\theta = 0.6$ and random positions. The error is the RMS force difference relative to the RMS direct force. Times depend on the machine: run `npm run benchmark` for yours.
 
 | Bodies ($N$) | Direct $O(N^2)$ | Barnes-Hut $O(N \log N)$ | Speedup | Relative Force Error |
 |---:|---:|---:|---:|---:|
@@ -91,7 +93,7 @@ barnes-hut-nbody/
 │       ├── Renderer.ts      # Canvas 2D engine and visual overlays
 │       ├── UI.ts            # HUD, sliders, and energy sparkline
 │       └── main.ts          # Event loop and input handlers
-├── test/                    # Vitest test suites (14 tests)
+├── test/                    # Vitest test suites (19 tests)
 ├── scripts/                 # Benchmarks and CLI simulation runner
 ├── index.html               # Web application interface
 └── vite.config.ts           # Bundler configuration

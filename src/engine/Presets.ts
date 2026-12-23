@@ -1,4 +1,5 @@
 import { Body } from '../core/Body';
+import { MetricsTracker } from '../core/Metrics';
 import { Vector2D } from '../core/Vector2D';
 
 export interface PresetInfo {
@@ -17,13 +18,17 @@ export const PRESETS: Record<string, PresetInfo> = {
     id: 'galaxyCollision',
     name: 'Galactic Collision',
     description: 'Two disk galaxies on an eccentric collision course, forming tidal bridges and tails.',
-    recommendedDt: 0.2,
+    recommendedDt: 0.1,
     recommendedTheta: 0.6,
     recommendedG: 1.0,
-    recommendedEpsilon: 5.0,
+    recommendedEpsilon: 15.0, // Wide enough for the timestep to resolve the two cores passing each other
     create: () => {
       const bodies: Body[] = [];
       const G = 1.0;
+      const epsSq = 15.0 * 15.0;
+      // Circular orbit speed in the softened field of a core
+      const circularSpeed = (mass: number, r: number) =>
+        Math.sqrt((G * mass * r * r) / Math.pow(r * r + epsSq, 1.5));
 
       // Galaxy 1 (Spiral A)
       const core1Mass = 2500;
@@ -43,7 +48,7 @@ export const PRESETS: Record<string, PresetInfo> = {
       for (let i = 0; i < numStars1; i++) {
         const r = 25 + Math.random() * 160;
         const theta = Math.random() * Math.PI * 2;
-        const vMag = Math.sqrt((G * core1Mass) / r);
+        const vMag = circularSpeed(core1Mass, r);
 
         // Circular orbit with small random dispersion
         const pos = new Vector2D(
@@ -86,7 +91,7 @@ export const PRESETS: Record<string, PresetInfo> = {
       for (let i = 0; i < numStars2; i++) {
         const r = 20 + Math.random() * 130;
         const theta = Math.random() * Math.PI * 2;
-        const vMag = Math.sqrt((G * core2Mass) / r);
+        const vMag = circularSpeed(core2Mass, r);
 
         const pos = new Vector2D(
           core2Pos.x + r * Math.cos(theta),
@@ -117,8 +122,8 @@ export const PRESETS: Record<string, PresetInfo> = {
   figureEight: {
     id: 'figureEight',
     name: 'Figure-Eight 3-Body Choreography',
-    description: 'Exact analytical periodic orbit discovered by Chenciner & Montgomery (2000).',
-    recommendedDt: 0.005,
+    description: 'Periodic orbit found numerically by Moore (1993) and proved to exist by Chenciner & Montgomery (2000).',
+    recommendedDt: 0.5, // One orbit takes about 1528 time units
     recommendedTheta: 0.0, // Exact O(N^2)
     recommendedG: 100.0,
     recommendedEpsilon: 0.001,
@@ -174,7 +179,7 @@ export const PRESETS: Record<string, PresetInfo> = {
   plummerSphere: {
     id: 'plummerSphere',
     name: 'Plummer Globular Cluster',
-    description: 'Self-gravitating astrophysical cluster in virial hydrostatic equilibrium.',
+    description: 'Self-gravitating cluster that starts in virial equilibrium.',
     recommendedDt: 0.15,
     recommendedTheta: 0.5,
     recommendedG: 1.0,
@@ -206,7 +211,7 @@ export const PRESETS: Record<string, PresetInfo> = {
           q = Math.random();
           const g = q * q * Math.pow(1 - q * q, 3.5);
           if (Math.random() < g / 0.1) {
-            v = q * vEsc * 0.8;
+            v = q * vEsc;
             break;
           }
         } while (true);
@@ -228,6 +233,11 @@ export const PRESETS: Record<string, PresetInfo> = {
           })
         );
       }
+
+      // The cluster is flat, so scale its speeds to meet the virial condition 2T = |U|
+      const { kineticEnergy, potentialEnergy } = new MetricsTracker().compute(bodies, G, 4.0);
+      const speedScale = Math.sqrt(Math.abs(potentialEnergy) / (2 * kineticEnergy));
+      for (const b of bodies) b.vel.multiplyScalar(speedScale);
       return bodies;
     }
   },
