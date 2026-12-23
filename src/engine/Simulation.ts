@@ -80,6 +80,8 @@ export class Simulation {
   addBody(body: Body): void {
     this.bodies.push(body);
     this.integrator.reset();
+    // The new body changes the total energy, so drift is measured from here on
+    this.metricsTracker.reset();
   }
 
   clear(): void {

@@ -135,7 +135,9 @@ export class QuadTree {
     const s = this.bounds.size;
     const d = Math.sqrt(distSq);
 
-    if (d > 0 && s / d < theta) {
+    // A cell that contains the target is never approximated: its mass includes the target's own.
+    // This only matters above theta = 1 / sqrt(2), where such a cell can pass the s / d test.
+    if (d > 0 && s / d < theta && !this.bounds.contains(target.pos)) {
       // Multipole approximation accepted!
       const effDistSq = distSq + epsilonSq;
       const effDist = Math.sqrt(effDistSq);

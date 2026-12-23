@@ -90,5 +90,9 @@ for (const r of benchmarkResults) {
 }
 
 console.log('\n========================================================================================');
-console.log('Summary: Barnes-Hut achieves up to 10x-25x speedup at large N with < 1.5% force error.');
+const last = benchmarkResults[benchmarkResults.length - 1];
+const worstError = Math.max(...benchmarkResults.map((r) => r.rmsePct));
+console.log(
+  `Summary: ${last.speedup.toFixed(1)}x speedup at N = ${last.n}; largest force error ${worstError.toFixed(2)}% RMSE.`
+);
 console.log('========================================================================================\n');

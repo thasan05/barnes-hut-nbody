@@ -135,6 +135,8 @@ export class UIManager {
     this.epsilonSlider.addEventListener('input', () => {
       const val = parseFloat(this.epsilonSlider.value);
       this.sim.config.epsilon = val;
+      // Softening is part of the potential energy, so drift is measured from here on
+      this.sim.metricsTracker.reset();
       this.epsilonValEl.textContent = val.toFixed(1);
     });
 
